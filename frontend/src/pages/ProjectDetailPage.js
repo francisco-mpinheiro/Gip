@@ -8,8 +8,7 @@ import { rankMembersForTask } from '../utils/smartAssign';
 import SmartAssignRecommendations from '../components/SmartAssignRecommendations';
 import { TaskCardAssignee, TaskCardCounts } from '../components/TaskCardContext';
 import ProjectToolsPanel from '../components/project-tools/ProjectToolsPanel';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import ProjectReportModal from '../components/ProjectReportModal';
 
 const COLUMNS = [
   { key: 'a_fazer', label: 'A Fazer', color: 'var(--text-muted)' },
@@ -31,6 +30,7 @@ export default function ProjectDetailPage() {
   const [allUsers, setAllUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [taskModal, setTaskModal] = useState(false);
+  const [reportModal, setReportModal] = useState(false);
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
   const [taskForm, setTaskForm] = useState(emptyTask);
@@ -131,77 +131,7 @@ export default function ProjectDetailPage() {
   });
 
   const handleGenerateReport = () => {
-    const doc = new jsPDF();
-
-    // Fundo do PDF baseado na cor --bg-primary do tema escuro (#080f1e)
-    doc.setFillColor(8, 15, 30);
-    doc.rect(0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), 'F');
-
-    doc.setFontSize(20);
-    doc.setTextColor(232, 240, 254); // --text-primary (#e8f0fe)
-    doc.setFont("helvetica", "bold");
-    doc.text(`Relatório do Projeto: ${project.name}`, 14, 22);
-
-    doc.setFontSize(11);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(148, 175, 212); // --text-secondary (#94afd4)
-    doc.text(`Gerado em: ${new Date().toLocaleDateString('pt-BR')} as ${new Date().toLocaleTimeString('pt-BR')}`, 14, 30);
-
-    const maxRows = Math.max(
-      (tasksByStatus.a_fazer || []).length,
-      (tasksByStatus.em_andamento || []).length,
-      (tasksByStatus.concluido || []).length
-    );
-
-    const bodyData = [];
-    for (let i = 0; i < maxRows; i++) {
-      const todoTask = (tasksByStatus.a_fazer || [])[i]?.title || '';
-      const inProgressTask = (tasksByStatus.em_andamento || [])[i]?.title || '';
-      const doneTask = (tasksByStatus.concluido || [])[i]?.title || '';
-      bodyData.push([todoTask, inProgressTask, doneTask]);
-    }
-
-    autoTable(doc, {
-      startY: 38,
-      head: [['A Fazer', 'Em Andamento', 'Concluída']],
-      body: bodyData,
-      theme: 'grid',
-      headStyles: { 
-        fillColor: [16, 30, 52], // --bg-card (#101e34)
-        textColor: [232, 240, 254], // --text-primary (#e8f0fe)
-        fontStyle: 'bold',
-        lineColor: [30, 48, 80], // --border (#1e3050)
-        lineWidth: 0.1
-      },
-      bodyStyles: { 
-        fillColor: [8, 15, 30], // --bg-primary (#080f1e)
-        textColor: [148, 175, 212], // --text-secondary (#94afd4)
-        lineColor: [30, 48, 80], // --border (#1e3050)
-        lineWidth: 0.1
-      },
-      alternateRowStyles: {
-        fillColor: [12, 22, 41] // Leve clareada no bg-primary
-      },
-      styles: { fontSize: 10, cellPadding: 6 },
-      columnStyles: {
-        0: { cellWidth: '33%' },
-        1: { cellWidth: '33%' },
-        2: { cellWidth: '33%' },
-      },
-      didParseCell: (data) => {
-        // Cores padrão do tema escuro para os status
-        let textColor = [148, 175, 212]; // A fazer (cinza azulado padrão)
-        if (data.column.index === 1) textColor = [96, 165, 250]; // Em andamento (azul)
-        if (data.column.index === 2) textColor = [74, 222, 128]; // Concluída (verde)
-
-        // Aplica a cor tanto no cabeçalho quanto nos itens da tabela que não são vazios
-        if (data.section === 'head' || (data.section === 'body' && data.cell.raw !== '')) {
-          data.cell.styles.textColor = textColor;
-        }
-      }
-    });
-
-    doc.save(`Relatorio_${project.name.replace(/\s+/g, '_')}.pdf`);
+    setReportModal(true);
   };
 
   return (
@@ -345,6 +275,12 @@ export default function ProjectDetailPage() {
       </div>
 
       <ProjectToolsPanel projectId={id} onChange={load} refreshKey={project.tasks} />
+
+      <ProjectReportModal
+        project={project}
+        isOpen={reportModal}
+        onClose={() => setReportModal(false)}
+      />
 
       {/* TASK MODAL */}
       {taskModal && (
