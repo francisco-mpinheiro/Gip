@@ -5,38 +5,43 @@ import { useAuth } from "../context/AuthContext";
 
 const FEATURES = [
   {
-    icon: "bi bi-grid-1x2",
+    icon: "dashboard",
     title: "Dashboard Inteligente",
     desc: "Métricas e KPIs em tempo real",
   },
   {
-    icon: "bi bi-people",
+    icon: "groups",
     title: "Gestão de Equipes",
     desc: "Colaboração eficiente entre membros",
   },
   {
-    icon: "bi bi-check2-square",
+    icon: "task_alt",
     title: "Tarefas & Projetos",
     desc: "Organize e acompanhe entregas",
   },
   {
-    icon: "bi bi-graph-up-arrow",
+    icon: "trending_up",
     title: "Produtividade",
     desc: "Relatórios detalhados por papel",
   },
   {
-    icon: "bi bi-clock-history",
+    icon: "schedule",
     title: "Prazos & Prioridades",
     desc: "Controle de tempo e entregáveis",
+  },
+  {
+    icon: "forum",
+    title: "Chat & Notificações",
+    desc: "Comunicação integrada em tempo real",
   },
 ];
 
 const DEMO_USERS = [
-  { label: "Admin Plataforma", email: "admin@taskflow.com", color: "#ef4444" },
-  { label: "Admin Empresa", email: "carlos@empresa.com", color: "#f59e0b" },
-  { label: "Gestora de Área", email: "ana@empresa.com", color: "#8b5cf6" },
-  { label: "Gerente Projeto", email: "bruno@empresa.com", color: "#3b82f6" },
-  { label: "Funcionária", email: "lucia@empresa.com", color: "#22c55e" },
+  { label: "Admin Plataforma", email: "admin@taskflow.com", color: "var(--accent-red)" },
+  { label: "Admin Empresa", email: "carlos@empresa.com", color: "var(--accent-amber)" },
+  { label: "Gestora de Área", email: "ana@empresa.com", color: "var(--accent-purple)" },
+  { label: "Gerente Projeto", email: "bruno@empresa.com", color: "var(--accent-blue)" },
+  { label: "Funcionária", email: "lucia@empresa.com", color: "var(--accent-green)" },
 ];
 
 export default function LoginPage() {
@@ -71,47 +76,28 @@ export default function LoginPage() {
         <div style={css.leftContent}>
           <div style={css.logo}>
             <div style={css.logoBox}>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                fill="currentColor"
-                className="bi bi-person-workspace"
-                viewBox="0 0 16 16"
-              >
-                <path d="M4 16s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-5.95a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" />
-                <path d="M2 1a2 2 0 0 0-2 2v9.5A1.5 1.5 0 0 0 1.5 14h.653a5.4 5.4 0 0 1 1.066-2H1V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9h-2.219c.554.654.89 1.373 1.066 2h.653a1.5 1.5 0 0 0 1.5-1.5V3a2 2 0 0 0-2-2z" />
-              </svg>
+              <img
+                src="/logo-gip.png"
+                alt="GIP"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
             </div>
             <span style={css.logoText}>GIP</span>
           </div>
 
           <h1 style={css.headline}>
             Transforme a<br />
-            <span style={{ color: "#3b82f6" }}>gestão</span> da
+            <span style={{ color: "var(--accent-blue)" }}>gestão</span> da
             <br />
             sua equipe
           </h1>
 
           <p style={css.desc}>
-            Centralize projetos, otimize processos e aumente a produtividade com
-            controle total, visibilidade e resultados mensuráveis.
+            Centralize projetos, acompanhe entregas em tempo real no Kanban e
+            conecte sua equipe em um único ambiente. O GIP une organização de
+            tarefas, indicadores de desempenho e comunicação integrada para
+            transformar planejamento em resultados reais.
           </p>
-
-          <div style={css.features}>
-            {FEATURES.map((f) => (
-              <div key={f.title} style={css.feat}>
-                <div style={css.featIcon}>
-                  <i className={f.icon}></i>
-                </div>
-
-                <div>
-                  <div style={css.featTitle}>{f.title}</div>
-                  <div style={css.featDesc}>{f.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -127,10 +113,9 @@ export default function LoginPage() {
             }}
           >
             <div style={css.cardIcon}>
-              <i
-                className={`bi ${mode === "login" ? "bi-box-arrow-in-right" : "bi-person-plus"
-                  }`}
-              ></i>
+              <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
+                {mode === "login" ? "login" : mode === "forgot" ? "lock_reset" : "person_add"}
+              </span>
             </div>
           </div>
 
@@ -162,7 +147,12 @@ export default function LoginPage() {
             ))}
           </div>
 
-          {error && <div style={css.errBox}>⚠ {error}</div>}
+          {error && (
+            <div style={css.errBox}>
+              <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginRight: 6 }}>error</span>
+              {error}
+            </div>
+          )}
 
           {mode === "login" ? (
             <>
@@ -170,7 +160,7 @@ export default function LoginPage() {
                 <div style={css.fieldGroup}>
                   <label style={css.label}>Email ou CPF</label>
                   <div style={css.inputWrap}>
-                    <span style={css.inputIcon}>✉</span>
+                    <span className="material-symbols-outlined" style={css.inputIcon}>mail</span>
                     <input
                       style={css.input}
                       type="text"
@@ -187,8 +177,8 @@ export default function LoginPage() {
                 <div style={css.fieldGroup}>
                   <label style={css.label}>Senha</label>
                   <div style={css.inputWrap}>
-                    <span style={css.inputIcon}>
-                      <i className="bi bi-lock"></i>
+                    <span className="material-symbols-outlined" style={css.inputIcon}>
+                      lock
                     </span>
                     <input
                       style={css.input}
@@ -206,9 +196,9 @@ export default function LoginPage() {
                       onClick={() => setShow((v) => !v)}
                       aria-label={showPass ? "Ocultar senha" : "Mostrar senha"}
                     >
-                      <i
-                        className={`bi ${showPass ? "bi-eye-slash" : "bi-eye"}`}
-                      ></i>
+                      <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                        {showPass ? "visibility_off" : "visibility"}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -226,19 +216,12 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <div style={css.switchLine}>
-                Não tem conta?{" "}
-                <span
-                  style={css.switchLink}
-                  onClick={() => setMode("register")}
-                >
-                  Criar conta grátis
-                </span>
-              </div>
-
               {/* Demo */}
               <div style={css.demo}>
-                <div style={css.demoHead}>🧪 Acesso rápido — demo</div>
+                <div style={css.demoHead}>
+                  <span className="material-symbols-outlined" style={{ fontSize: 14, verticalAlign: "middle", marginRight: 5, color: "var(--accent-blue)" }}>bolt</span>
+                  Acesso rápido — demo
+                </div>
                 {DEMO_USERS.map((u) => (
                   <button
                     key={u.email}
@@ -284,12 +267,18 @@ function ForgotPassword({ onBack }) {
 
   return (
     <div>
-      {err && <div style={css.errBox}>⚠ {err}</div>}
+      {err && (
+        <div style={css.errBox}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginRight: 6 }}>error</span>
+          {err}
+        </div>
+      )}
       {msg && <div style={{ background: 'var(--status-blue-bg)', color: 'var(--text-primary)', padding: 8, borderRadius: 6 }}>{msg}</div>}
       <form onSubmit={handle} style={{ marginTop: 12 }}>
         <div style={css.fieldGroup}>
           <label style={css.label}>Email</label>
           <div style={css.inputWrap}>
+            <span className="material-symbols-outlined" style={css.inputIcon}>mail</span>
             <input style={css.input} type="email" value={email} onChange={e => setEmail(e.target.value)} required />
           </div>
         </div>
@@ -339,15 +328,16 @@ function RegisterForm({ onSuccess, onBack }) {
       <label style={css.label}>{label}</label>
 
       <div style={css.inputWrap}>
-        <span style={css.inputIcon}>
-          <i
-            className={`bi ${type === "password"
-                ? "bi-lock"
-                : type === "email"
-                  ? "bi-envelope"
-                  : "bi-person"
-              }`}
-          ></i>
+        <span className="material-symbols-outlined" style={css.inputIcon}>
+          {type === "password"
+            ? "lock"
+            : type === "email"
+              ? "mail"
+              : key === "cpf"
+                ? "badge"
+                : key === "department"
+                  ? "work"
+                  : "person"}
         </span>
 
         <input
@@ -368,7 +358,9 @@ function RegisterForm({ onSuccess, onBack }) {
             onClick={() => setShow((v) => !v)}
             aria-label={showPass ? "Ocultar senha" : "Mostrar senha"}
           >
-            <i className={`bi ${showPass ? "bi-eye-slash" : "bi-eye"}`}></i>
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+              {showPass ? "visibility_off" : "visibility"}
+            </span>
           </button>
         )}
       </div>
@@ -377,7 +369,12 @@ function RegisterForm({ onSuccess, onBack }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {error && <div style={css.errBox}>⚠ {error}</div>}
+      {error && (
+        <div style={css.errBox}>
+          <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginRight: 6 }}>error</span>
+          {error}
+        </div>
+      )}
       {f("Nome completo", "name", "text", "Seu nome")}
       <div className="login-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         {f("Email", "email", "email", "seu@email.com")}
@@ -391,12 +388,6 @@ function RegisterForm({ onSuccess, onBack }) {
       <button style={css.submitBtn} type="submit" disabled={loading}>
         {loading ? "Criando conta..." : "Criar Conta"}
       </button>
-      <div style={css.switchLine}>
-        Já tem conta?{" "}
-        <span style={css.switchLink} onClick={onBack}>
-          Entrar agora
-        </span>
-      </div>
     </form>
   );
 }
@@ -413,8 +404,11 @@ const css = {
   /* LEFT */
   left: {
     flex: "1 1 55%",
-    background:
-      "var(--brand-panel)",
+    backgroundImage:
+      "url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=80')",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    borderRight: "1px solid var(--sidebar-border)",
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
@@ -427,9 +421,8 @@ const css = {
     position: "absolute",
     inset: 0,
     pointerEvents: "none",
-    background: `radial-gradient(ellipse at 15% 25%, rgba(59,130,246,0.14) 0%, transparent 55%),
-                 radial-gradient(ellipse at 85% 75%, rgba(90,125,185,0.06) 0%, transparent 50%),
-                 radial-gradient(ellipse at 50% 50%, rgba(59,130,246,0.04) 0%, transparent 70%)`,
+    background: `radial-gradient(ellipse at 15% 20%, rgba(117, 167, 255, 0.16) 0%, transparent 55%),
+                 linear-gradient(160deg, rgba(18, 20, 25, 0.88) 0%, rgba(21, 24, 31, 0.74) 50%, rgba(18, 20, 25, 0.93) 100%)`,
   },
   leftContent: {
     width: "100%",
@@ -444,21 +437,21 @@ const css = {
     marginBottom: 44,
   },
   logoBox: {
-    color: "#fff",
     width: 46,
     height: 46,
-    background: "linear-gradient(145deg, #3979ef, #2456c0)",
+    background: "#191e29",
+    border: "1px solid var(--border)",
     borderRadius: 12,
+    overflow: "hidden",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    fontSize: 20,
-    boxShadow: "0 4px 20px rgba(59,130,246,0.4)",
+    boxShadow: "var(--shadow-sm)",
   },
   logoText: {
     fontSize: 22,
     fontWeight: 800,
-    color: "#f1f5f9",
+    color: "var(--sidebar-heading)",
     letterSpacing: "-0.02em",
   },
 
@@ -466,15 +459,15 @@ const css = {
     fontSize: "clamp(38px, 4vw, 58px)",
     fontWeight: 800,
     lineHeight: 1.15,
-    color: "#f1f5f9",
+    color: "var(--sidebar-heading)",
     letterSpacing: "-0.03em",
     marginBottom: 24,
   },
   desc: {
-    fontSize: 18,
-    color: "#b6c1d2",
-    lineHeight: 1.6,
-    marginBottom: 48,
+    fontSize: 18.5,
+    color: "var(--sidebar-text)",
+    lineHeight: 1.65,
+    marginBottom: 0,
     maxWidth: 540,
   },
 
@@ -486,12 +479,13 @@ const css = {
   },
   feat: { display: "flex", alignItems: "flex-start", gap: 16 },
   featIcon: {
-    color: "#b6c1d2",
+    color: "var(--accent-blue)",
     width: 44,
     height: 44,
     flexShrink: 0,
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.08)",
+    background: "rgba(28, 31, 38, 0.75)",
+    backdropFilter: "blur(6px)",
+    border: "1px solid var(--border)",
     borderRadius: 12,
     display: "flex",
     alignItems: "center",
@@ -501,26 +495,25 @@ const css = {
   featTitle: {
     fontSize: 15,
     fontWeight: 700,
-    color: "#e2e8f0",
+    color: "var(--text-primary)",
     marginBottom: 2,
   },
-  featDesc: { fontSize: 13.5, color: "#a4b0c3", lineHeight: 1.45 },
+  featDesc: { fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.45 },
 
   stats: { display: "flex", gap: 32, position: "relative", zIndex: 1 },
   stat: {},
   statVal: {
     fontSize: 26,
     fontWeight: 800,
-    color: "#f1f5f9",
+    color: "var(--text-primary)",
     letterSpacing: "-0.02em",
   },
-  statLabel: { fontSize: 11.5, color: "#a4b0c3", marginTop: 2 },
+  statLabel: { fontSize: 11.5, color: "var(--text-secondary)", marginTop: 2 },
 
   /* RIGHT */
   right: {
     flex: "0 0 45%",
-    background: "var(--bg-primary)",
-    borderLeft: "1px solid var(--border-light)",
+    background: "var(--canvas)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -532,14 +525,14 @@ const css = {
   cardIcon: {
     width: 54,
     height: 54,
-    background: "linear-gradient(145deg, #3979ef, #2456c0)",
+    background: "var(--avatar-gradient)",
     borderRadius: 14,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     fontSize: 22,
     color: "#fff",
-    boxShadow: "0 6px 20px rgba(40,100,219,0.22)",
+    boxShadow: "var(--shadow-sm)",
   },
   cardTitle: {
     fontSize: 22,
@@ -584,8 +577,8 @@ const css = {
   },
 
   errBox: {
-    background: "rgba(239,68,68,0.08)",
-    border: "1px solid rgba(239,68,68,0.22)",
+    background: "var(--status-red-bg)",
+    border: "1px solid var(--border)",
     borderRadius: 8,
     padding: "9px 13px",
     fontSize: 13,
@@ -607,7 +600,7 @@ const css = {
     left: 12,
     top: "50%",
     transform: "translateY(-50%)",
-    fontSize: 14,
+    fontSize: 18,
     color: "var(--text-muted)",
     pointerEvents: "none",
   },
@@ -634,6 +627,9 @@ const css = {
     cursor: "pointer",
     padding: 4,
     color: "var(--text-muted)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   remRow: {
@@ -684,7 +680,7 @@ const css = {
   demo: {
     marginTop: 16,
     padding: "12px 14px",
-    background: "var(--accent-blue-dim)",
+    background: "var(--bg-card)",
     border: "1px solid var(--border)",
     borderRadius: 10,
   },
