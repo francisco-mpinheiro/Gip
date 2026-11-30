@@ -102,23 +102,6 @@ export default function PerformancePage() {
               {result?.scope || "Análise de produtividade"}
             </p>
           </div>
-          {/* Scope badge */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "6px 14px",
-              borderRadius: 20,
-              background: "var(--accent-blue-dim)",
-              border: "1px solid rgba(59,130,246,0.2)",
-              fontSize: 12,
-              fontWeight: 600,
-              color: "var(--accent-blue)",
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18, verticalAlign: 'middle', marginRight: 4 }}>{isEmployee ? 'person' : 'group'}</span> {result?.scope}
-          </div>
         </div>
       </div>
 
