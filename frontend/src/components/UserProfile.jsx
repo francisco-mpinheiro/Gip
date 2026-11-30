@@ -15,7 +15,7 @@ export default function UserProfile() {
 
   const [educations, setEducations] = useState([]);
   const [showEduModal, setShowEduModal] = useState(false);
-  const [eduForm, setEduForm] = useState({ institution: '', degree: '', startDate: '', endDate: '', certificate: null });
+  const [eduForm, setEduForm] = useState({ title: '', level: 'Graduação', institution: '', startDate: '', endDate: '', certificate: null });
   const [preview, setPreview] = useState(null);
 
   const getAvatarSource = () => {
@@ -120,17 +120,24 @@ export default function UserProfile() {
   const handleEduFile = (e) => setEduForm(f => ({ ...f, certificate: e.target.files[0] }));
   const handleCreateEdu = async (ev) => {
     ev.preventDefault();
-    if (!eduForm.institution || !eduForm.degree || !eduForm.certificate) { setError('Preencha todos os campos'); return; }
+    if (!eduForm.title.trim() || !eduForm.institution.trim() || !eduForm.certificate) {
+      setError('Preencha o título da formação, a instituição e anexe o certificado');
+      return;
+    }
+    const formattedDegree = eduForm.level
+      ? `${eduForm.title.trim()} (${eduForm.level})`
+      : eduForm.title.trim();
+
     const fd = new FormData();
-    fd.append('institution', eduForm.institution);
-    fd.append('degree', eduForm.degree);
+    fd.append('institution', eduForm.institution.trim());
+    fd.append('degree', formattedDegree);
     if (eduForm.startDate) fd.append('startDate', eduForm.startDate);
     if (eduForm.endDate) fd.append('endDate', eduForm.endDate);
     fd.append('certificate', eduForm.certificate);
     try {
       await educationAPI.create(fd);
       setSuccess('Formação adicionada'); setShowEduModal(false);
-      setEduForm({ institution: '', degree: '', startDate: '', endDate: '', certificate: null });
+      setEduForm({ title: '', level: 'Graduação', institution: '', startDate: '', endDate: '', certificate: null });
       fetchEducations();
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao adicionar formação');
@@ -322,12 +329,40 @@ export default function UserProfile() {
             <div style={{ padding: '0 20px 20px' }}>
               <form onSubmit={handleCreateEdu}>
                 <div className="form-group">
-                  <label className="form-label">Instituição</label>
-                  <input className="form-input" value={eduForm.institution} onChange={e => setEduForm(f => ({ ...f, institution: e.target.value }))} required />
+                  <label className="form-label">Título da Formação / Especialidade *</label>
+                  <input
+                    className="form-input"
+                    placeholder="Ex: Engenharia de Software, Administração, UI/UX Design..."
+                    value={eduForm.title}
+                    onChange={e => setEduForm(f => ({ ...f, title: e.target.value }))}
+                    required
+                  />
                 </div>
-                <div className="form-group">
-                  <label className="form-label">Grau / Curso</label>
-                  <input className="form-input" value={eduForm.degree} onChange={e => setEduForm(f => ({ ...f, degree: e.target.value }))} required />
+                <div className="form-row">
+                  <div className="form-group">
+                    <label className="form-label">Grau / Nível</label>
+                    <select
+                      className="form-select"
+                      value={eduForm.level}
+                      onChange={e => setEduForm(f => ({ ...f, level: e.target.value }))}
+                    >
+                      <option value="Graduação">Graduação / Bacharelado</option>
+                      <option value="Tecnólogo">Tecnólogo</option>
+                      <option value="Pós-graduação / MBA">Pós-graduação / MBA</option>
+                      <option value="Mestrado / Doutorado">Mestrado / Doutorado</option>
+                      <option value="Certificação / Técnico">Certificação / Curso Técnico</option>
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Instituição *</label>
+                    <input
+                      className="form-input"
+                      placeholder="Ex: FGV, USP, FIAP..."
+                      value={eduForm.institution}
+                      onChange={e => setEduForm(f => ({ ...f, institution: e.target.value }))}
+                      required
+                    />
+                  </div>
                 </div>
                 <div className="form-row">
                   <div className="form-group"><label className="form-label">Início</label><input className="form-input" type="date" value={eduForm.startDate} onChange={e => setEduForm(f => ({ ...f, startDate: e.target.value }))} /></div>

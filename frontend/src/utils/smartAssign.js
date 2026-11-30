@@ -80,15 +80,38 @@ export function rankMembersForTask(candidates = [], context = {}) {
       educationScore += 5;
     }
 
-    // 3. Afinidade Contextual: Departamento + Formação vs Tarefa/Projeto (até 20 pontos)
+    // 3. Afinidade Contextual: Formação (Título) + Departamento vs Tarefa/Projeto (até 25 pontos)
     const memberProfileText = normalize(
       `${member.department || ''} ${educations.map((e) => `${e.degree} ${e.institution}`).join(' ')}`
     );
 
     let affinityScore = 0;
     let hasDomainMatch = false;
+    let matchedEducation = null;
 
-    if (matchedDomains.length > 0) {
+    // Verifica qual formação específica do membro dá match com o contexto da tarefa
+    for (const edu of educations) {
+      const eduText = normalize(edu.degree || '');
+      const eduTokens = eduText
+        .replace(/[()\/]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 3 && !['graduacao', 'bacharelado', 'tecnologo', 'mestrado', 'doutorado', 'certificacao', 'curso', 'tecnico'].includes(w));
+
+      const directEduMatch = eduTokens.some((token) => contextText.includes(token));
+      const domainEduMatch = matchedDomains.some((d) =>
+        d.tags.some((tag) => eduText.includes(tag))
+      );
+
+      if (directEduMatch || domainEduMatch) {
+        matchedEducation = edu;
+        hasDomainMatch = true;
+        break;
+      }
+    }
+
+    if (matchedEducation) {
+      affinityScore += 22;
+    } else if (matchedDomains.length > 0) {
       hasDomainMatch = matchedDomains.some((d) =>
         d.tags.some((tag) => memberProfileText.includes(tag))
       );
@@ -97,7 +120,7 @@ export function rankMembersForTask(candidates = [], context = {}) {
       }
     }
 
-    // Match direto de palavras entre formação/departamento e contexto da tarefa
+    // Match direto de palavras entre departamento e contexto da tarefa
     const profileTokens = memberProfileText
       .split(/\s+/)
       .filter((w) => w.length > 3);
@@ -132,8 +155,8 @@ export function rankMembersForTask(candidates = [], context = {}) {
     }
 
     if (educations.length > 0) {
-      const mainEdu = educations[0];
-      reasons.push(mainEdu.degree);
+      const displayEdu = matchedEducation || educations[0];
+      reasons.push(displayEdu.degree);
     }
 
     if (member.department) {
