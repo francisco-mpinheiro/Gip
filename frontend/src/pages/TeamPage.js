@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import { usersAPI } from '../utils/api';
 import { ROLE_LABELS } from '../context/AuthContext';
@@ -14,12 +15,15 @@ const DEPT_COLORS = {
 
 export default function TeamPage() {
   const { canDo } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterDept, setFilterDept] = useState('');
   const [view, setView] = useState('grid');
   const [selectedUserId, setSelectedUserId] = useState(null);
+  const [drawerTab, setDrawerTab] = useState('perfil');
 
   useEffect(() => {
     usersAPI.getAll()
@@ -27,6 +31,22 @@ export default function TeamPage() {
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (users.length === 0) return;
+    const { openChatUserId, openChatUserName } = location.state || {};
+    if (openChatUserId || openChatUserName) {
+      const target = users.find(
+        u => (openChatUserId && u.id === openChatUserId) ||
+             (openChatUserName && u.name.toLowerCase() === openChatUserName.toLowerCase())
+      );
+      if (target) {
+        setSelectedUserId(target.id);
+        setDrawerTab('chat');
+      }
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [users, location.state, location.pathname, navigate]);
 
   const departments = [...new Set(users.map(u => u.department).filter(Boolean))];
   const filtered = users.filter(u => {
@@ -181,7 +201,14 @@ export default function TeamPage() {
       <DepartmentRequestsPanel />
 
       {selectedUserId && (
-        <UserDrawer userId={selectedUserId} onClose={() => setSelectedUserId(null)} />
+        <UserDrawer
+          userId={selectedUserId}
+          initialTab={drawerTab}
+          onClose={() => {
+            setSelectedUserId(null);
+            setDrawerTab('perfil');
+          }}
+        />
       )}
     </AppLayout>
   );

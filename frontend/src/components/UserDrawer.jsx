@@ -4,10 +4,14 @@ import MemberInsights from './MemberInsights';
 import { usersAPI, chatAPI } from '../utils/api';
 import { useAuth, ROLE_LABELS } from '../context/AuthContext';
 
-export default function UserDrawer({ userId, onClose }) {
+export default function UserDrawer({ userId, initialTab = 'perfil', onClose }) {
   const { user: currentUser } = useAuth();
-  const [activeTab, setActiveTab] = useState('perfil');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [targetUser, setTargetUser] = useState(null);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab, userId]);
   
   // Chat state
   const [messages, setMessages] = useState([]);

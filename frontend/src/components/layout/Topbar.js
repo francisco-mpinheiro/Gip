@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import io from 'socket.io-client';
 import { useAuth, ROLE_LABELS } from '../../context/AuthContext';
 import { usePreferences } from '../../context/PreferencesContext';
 import { useNavigate } from 'react-router-dom';
@@ -16,7 +17,23 @@ export default function Topbar({ title, onMenuClick }) {
     if (user) {
       loadNotifications();
       const interval = setInterval(loadNotifications, 30000);
-      return () => clearInterval(interval);
+
+      const token = localStorage.getItem('token');
+      const socket = io(process.env.REACT_APP_API_URL || 'http://localhost:5000', {
+        auth: { token }
+      });
+
+      socket.on('new_notification', (notif) => {
+        setNotifications(prev => {
+          if (prev.some(n => n.id === notif.id)) return prev;
+          return [notif, ...prev];
+        });
+      });
+
+      return () => {
+        clearInterval(interval);
+        socket.disconnect();
+      };
     }
   }, [user]);
 
@@ -118,7 +135,9 @@ export default function Topbar({ title, onMenuClick }) {
                 <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>Nenhuma notificação.</span>
               ) : (
                 notifications.map(notif => {
-                  const isDeadline = notif.content.toLowerCase().includes('prazo') || notif.content.toLowerCase().includes('encerra');
+                  const lowerContent = notif.content.toLowerCase();
+                  const isDeadline = lowerContent.includes('prazo') || lowerContent.includes('encerra');
+                  const isMessage = lowerContent.startsWith('nova mensagem de');
                   return (
                   <div 
                     key={notif.id} 
@@ -129,7 +148,16 @@ export default function Topbar({ title, onMenuClick }) {
                       setShowNotif(false);
                       const projId = notif.projectId || notif.project?.id;
                       const taskId = notif.taskId || notif.task?.id;
-                      if (projId) {
+                      if (isMessage) {
+                        const match = notif.content.match(/^Nova mensagem de ([^:]+):/i);
+                        const senderName = notif.senderName || (match ? match[1].trim() : null);
+                        navigate('/team', {
+                          state: {
+                            openChatUserId: notif.senderId || null,
+                            openChatUserName: senderName
+                          }
+                        });
+                      } else if (projId) {
                         navigate(`/projects/${projId}`);
                       } else if (taskId) {
                         navigate('/tasks');
@@ -156,7 +184,7 @@ export default function Topbar({ title, onMenuClick }) {
                       color: isDeadline ? 'var(--accent-amber)' : 'var(--accent-blue)',
                       marginTop: '2px'
                     }}>
-                      {isDeadline ? 'alarm_on' : 'assignment_ind'}
+                      {isDeadline ? 'alarm_on' : isMessage ? 'chat' : 'assignment_ind'}
                     </span>
                     <div style={{ flex: 1 }}>
                       <div style={{ 
